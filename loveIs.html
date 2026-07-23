@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Свидание? ❤️</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            user-select: none;
+        }
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(145deg, #fce4ec 0%, #f8bbd0 100%);
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(8px);
+            border-radius: 48px;
+            padding: 28px 28px 36px;
+            max-width: 460px;
+            width: 90%;
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.2), 0 0 0 2px rgba(255, 255, 255, 0.5);
+            text-align: center;
+            transition: 0.3s;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+        .image-wrapper {
+            border-radius: 32px;
+            overflow: hidden;
+            margin-bottom: 24px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.15);
+            background: #fff;
+            line-height: 0;
+        }
+        .image-wrapper img {
+            width: 100%;
+            height: auto;
+            display: block;
+            aspect-ratio: 736 / 920;
+            object-fit: cover;
+            transition: 0.2s;
+        }
+        .question {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #6a1b2a;
+            letter-spacing: -0.5px;
+            margin-bottom: 28px;
+            text-shadow: 0 2px 4px rgba(255, 200, 200, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .question span {
+            background: #fce4ec;
+            padding: 0 10px;
+            border-radius: 60px;
+        }
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 30px;
+            min-height: 80px;
+            position: relative;
+        }
+        .btn-yes {
+            background: none;
+            border: none;
+            cursor: pointer;
+            transition: 0.2s;
+            filter: drop-shadow(0 8px 12px rgba(200, 0, 0, 0.2));
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            flex-shrink: 0;
+        }
+        .btn-yes svg {
+            width: 76px;
+            height: 76px;
+            transition: 0.15s;
+        }
+        .btn-yes:hover svg {
+            transform: scale(1.08);
+            filter: drop-shadow(0 8px 20px rgba(220, 20, 60, 0.5));
+        }
+        .btn-yes:active svg {
+            transform: scale(0.94);
+        }
+        .btn-no {
+            background: #d32f2f;
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 60px;
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #8e0000, 0 10px 20px rgba(0, 0, 0, 0.15);
+            transition: all 0.08s linear;
+            transform-origin: center;
+            min-width: 100px;
+            flex-shrink: 0;
+            touch-action: none;
+            border: 1px solid #ff8a80;
+            line-height: 1.2;
+        }
+        .btn-no:active {
+            transform: scale(0.92);
+            box-shadow: 0 2px 0 #8e0000;
+        }
+        .btn-no.hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.2);
+            transition: opacity 0.2s, transform 0.2s;
+        }
+        /* дата-пикер (модальное окно) */
+        .datepicker-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(6px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            z-index: 999;
+        }
+        .datepicker-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        .datepicker-modal {
+            background: white;
+            border-radius: 56px;
+            padding: 32px 36px 40px;
+            max-width: 380px;
+            width: 90%;
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.4);
+            transform: scale(0.92);
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            text-align: center;
+            border: 1px solid #ffcdd2;
+        }
+        .datepicker-overlay.active .datepicker-modal {
+            transform: scale(1);
+        }
+        .datepicker-modal h2 {
+            color: #b71c1c;
+            font-size: 2rem;
+            margin-bottom: 18px;
+            font-weight: 700;
+        }
+        .datepicker-modal input[type="datetime-local"] {
+            width: 100%;
+            padding: 14px 16px;
+            font-size: 1.2rem;
+            border-radius: 40px;
+            border: 2px solid #ef9a9a;
+            background: #fef6f6;
+            margin-bottom: 24px;
+            outline: none;
+            transition: 0.2s;
+            font-weight: 500;
+            color: #3e1a1a;
+        }
+        .datepicker-modal input[type="datetime-local"]:focus {
+            border-color: #c62828;
+            background: #fff;
+            box-shadow: 0 0 0 4px #ffcdd2;
+        }
+        .datepicker-modal .btn-confirm {
+            background: #c62828;
+            border: none;
+            color: white;
+            padding: 14px 30px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            border-radius: 60px;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #7f0000;
+            transition: 0.07s linear;
+            width: 100%;
+            letter-spacing: 0.8px;
+        }
+        .datepicker-modal .btn-confirm:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #7f0000;
+        }
+        .datepicker-modal .btn-close {
+            margin-top: 16px;
+            background: transparent;
+            border: none;
+            color: #888;
+            font-size: 1rem;
+            text-decoration: underline;
+            cursor: pointer;
+            padding: 8px;
+        }
+        .footer-note {
+            font-size: 0.85rem;
+            color: #a05b6b;
+            margin-top: 18px;
+            opacity: 0.7;
+        }
+        @media (max-width: 480px) {
+            .card { padding: 16px; }
+            .question { font-size: 1.8rem; }
+            .btn-yes svg { width: 66px; height: 66px; }
+            .btn-no { font-size: 1.4rem; padding: 10px 20px; min-width: 80px; }
+        }
+        /* анимация для "нет" при исчезновении */
+        .btn-no.shrink {
+            transition: all 0.08s linear;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="image-wrapper">
+            <img src="https://i.pinimg.com/736x/81/17/4c/81174c3f23b7505d180459fd47c32d20.jpg" alt="Романтичная картинка" loading="lazy">
+        </div>
+        <div class="question">
+            <span>💖</span> Пойдем на свидание? <span>💖</span>
+        </div>
+        <div class="actions" id="actionsContainer">
+            <!-- Кнопка ДА (сердце) -->
+            <button class="btn-yes" id="yesButton" aria-label="Да, сердечко">
+                <svg viewBox="0 0 24 24" fill="#e53935" stroke="#b71c1c" stroke-width="1.2">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+            </button>
+
+            <!-- Кнопка НЕТ -->
+            <button class="btn-no" id="noButton">Нет</button>
+        </div>
+        <div class="footer-note">❤️ нажми на сердечко, чтобы выбрать время ❤️</div>
+    </div>
+
+    <!-- Модальное окно для выбора даты и времени -->
+    <div class="datepicker-overlay" id="datepickerOverlay">
+        <div class="datepicker-modal">
+            <h2>💕 Выбери дату</h2>
+            <input type="datetime-local" id="dateTimePicker" value="2026-07-24T19:30">
+            <button class="btn-confirm" id="confirmDateBtn">✅ Договорились!</button>
+            <button class="btn-close" id="closeDatepicker">✖ закрыть</button>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const noButton = document.getElementById('noButton');
+            const yesButton = document.getElementById('yesButton');
+            const actionsContainer = document.getElementById('actionsContainer');
+            const datepickerOverlay = document.getElementById('datepickerOverlay');
+            const closeDatepicker = document.getElementById('closeDatepicker');
+            const confirmDateBtn = document.getElementById('confirmDateBtn');
+            const dateTimePicker = document.getElementById('dateTimePicker');
+
+            // Состояние для кнопки "Нет"
+            let noClicks = 0;
+            const MAX_CLICKS = 6;
+            let isNoHidden = false;
+
+            // Функция обновления размера и позиции кнопки "Нет"
+            function shrinkNoButton() {
+                if (isNoHidden) return;
+
+                noClicks++;
+                // Масштаб: от 1 до ≈0.15 (на 6-й клик почти ноль)
+                const progress = Math.min(noClicks / MAX_CLICKS, 1); 
+                // scale от 1 до 0.12 (плавно)
+                const scale = 1 - progress * 0.88; 
+                // Дополнительно уменьшаем шрифт и паддинги
+                const fontSize = Math.max(0.4, 1.6 - progress * 1.4); 
+                const paddingV = Math.max(2, 12 - progress * 12);
+                const paddingH = Math.max(6, 28 - progress * 24);
+                const minWidth = Math.max(20, 100 - progress * 85);
+
+                noButton.style.transform = `scale(${scale})`;
+                noButton.style.fontSize = `${fontSize}rem`;
+                noButton.style.padding = `${paddingV}px ${paddingH}px`;
+                noButton.style.minWidth = `${minWidth}px`;
+                
+                // Смещение: улетает в случайную сторону (чтобы было "убегает")
+                const offsetX = (Math.random() * 60 - 30) * (1 + progress * 2);
+                const offsetY = (Math.random() * 60 - 30) * (1 + progress * 2);
+                noButton.style.transform += ` translate(${offsetX}px, ${offsetY}px)`;
+
+                // Дополнительно: ослабляем тень и фон
+                const opacity = 1 - progress * 0.85;
+                noButton.style.opacity = Math.max(0.1, opacity);
+
+                // Если достигли 6 кликов — скрываем полностью
+                if (noClicks >= MAX_CLICKS) {
+                    isNoHidden = true;
+                    noButton.classList.add('hidden');
+                    // убираем из потока, но оставляем в DOM
+                    noButton.style.position = 'absolute';
+                    noButton.style.pointerEvents = 'none';
+                    noButton.style.opacity = '0';
+                    noButton.style.transform = 'scale(0)';
+                }
+            }
+
+            // Обработчик для "Нет" (убегает, уменьшается, исчезает)
+            noButton.addEventListener('click', function(e) {
+                e.stopPropagation();
+                if (isNoHidden) return;
+                shrinkNoButton();
+            });
+
+            // Чтобы кнопка "Нет" не сбегала при наведении (только по клику)
+            // Дополнительно: при касании на мобильных тоже работает
+
+            // Обработчик для кнопки ДА (сердечко) — показываем выбор даты
+            yesButton.addEventListener('click', function(e) {
+                e.preventDefault();
+                // Если кнопка "Нет" ещё видна — можно оставить, но показываем датапикер
+                datepickerOverlay.classList.add('active');
+                // Устанавливаем значение по умолчанию (завтрашний вечер)
+                const now = new Date();
+                const tomorrow = new Date(now);
+                tomorrow.setDate(tomorrow.getDate() + 1);
+                tomorrow.setHours(19, 0, 0, 0);
+                const iso = tomorrow.toISOString().slice(0, 16);
+                dateTimePicker.value = iso;
+            });
+
+            // Закрыть датапикер (крестик)
+            closeDatepicker.addEventListener('click', function() {
+                datepickerOverlay.classList.remove('active');
+            });
+
+            // Закрыть по клику на оверлей (фон)
+            datepickerOverlay.addEventListener('click', function(e) {
+                if (e.target === datepickerOverlay) {
+                    datepickerOverlay.classList.remove('active');
+                }
+            });
+
+            // Подтверждение выбора даты
+            confirmDateBtn.addEventListener('click', function() {
+                const selectedDate = dateTimePicker.value;
+                if (!selectedDate) {
+                    alert('Пожалуйста, выбери дату и время 💌');
+                    return;
+                }
+                // Форматируем для красивого вывода
+                const dateObj = new Date(selectedDate);
+                const options = { 
+                    weekday: 'long', 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                };
+                const formatted = dateObj.toLocaleDateString('ru-RU', options);
+                alert(`💖 Отлично! Жду тебя ${formatted} 💖\nСердечко трепещет! ❤️`);
+                datepickerOverlay.classList.remove('active');
+                // Можно дополнительно отправить куда-то, но оставим так
+            });
+
+            // Небольшая защита: если кликнуть на "Нет" быстро много раз — сработает как надо
+            // Также добавим обработку touch для мобильных
+            noButton.addEventListener('touchstart', function(e) {
+                // Просто предотвращаем двойной вызов, но клик сработает
+            }, { passive: true });
+
+            // Сброс состояния (можно было бы добавить кнопку сброса, но не требуется)
+            // Если пользователь нажмет "Да" после исчезновения "Нет" — всё ок.
+
+            // Добавляем фичу: если "Нет" исчезла, кнопка "Да" остается активной
+            // Дополнительно: если "Нет" исчезла, можно показать подсказку, но необязательно.
+
+            console.log('❤️ Приятного свидания!');
+        })();
+    </script>
+</body>
+</html>
